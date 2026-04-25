@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🍚 小米粒的奇幻旅行 | 消化器官爆笑版</title>
+    <style>
+        * {
+            user-select: none;
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #FDF8ED 0%, #FFF3E0 100%);
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            margin: 0;
+            overscroll-behavior: contain;
+        }
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #FFFFFFF0;
+            border-radius: 48px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.08);
+            padding: 12px 20px 20px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.6rem;
+            color: #C46B2E;
+            margin: 0 0 4px;
+            text-shadow: 2px 2px 0 #FFE3C6;
+        }
+        .sub {
+            text-align: center;
+            color: #E17A3A;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .play-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+        .human-body-area {
+            flex: 1.6;
+            min-width: 280px;
+            background: #FFFCF0;
+            border-radius: 48px;
+            padding: 10px 8px;
+            box-shadow: inset 0 0 0 3px #FFEFDF, 0 8px 15px rgba(0,0,0,0.03);
+        }
+        .cards-area {
+            flex: 2;
+            min-width: 280px;
+            background: #FFFCF0;
+            border-radius: 42px;
+            padding: 12px 18px 16px;
+            box-shadow: inset 0 0 0 3px #FFEFDF, 0 8px 15px rgba(0,0,0,0.03);
+        }
+        .body-canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+            background: #F9F2E7;
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .human-silhouette {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 320 / 560;
+            display: block;
+        }
+        .human-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .organ-slot {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            width: 64px !important;
+            height: 64px !important;
+            background: rgba(255,206,158,0.2);
+            border-radius: 60px;
+        }
+        .slot-number-badge {
+            width: 52px;
+            height: 52px;
+            background: #FFCE9E;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.6rem;
+            color: #9B4518;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            border: 2px solid #FFF1DD;
+            transition: 0.1s;
+        }
+        .organ-slot.dropped .slot-number-badge {
+            background: #6FBF4C !important;
+            color: white !important;
+            border-color: #FFE5B4 !important;
+            box-shadow: 0 0 0 2px #FBD696 !important;
+        }
+        @media (max-width: 700px) {
+            .organ-slot { width: 64px !important; height: 64px !important; }
+            .slot-number-badge { width: 52px; height: 52px; font-size: 1.5rem; }
+        }
+        @media (max-width: 500px) {
+            .organ-slot { width: 60px !important; height: 60px !important; }
+            .slot-number-badge { width: 48px; height: 48px; font-size: 1.4rem; }
+        }
+        .cards-area h3 {
+            text-align: center;
+            color: #C2591A;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: #FFF2E4;
+            display: inline-block;
+            width: 100%;
+            padding: 5px 8px;
+            border-radius: 40px;
+        }
+        .cards-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        .organ-card {
+            background: white;
+            border-radius: 24px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 0 #E2C8A6;
+            cursor: grab;
+            transition: 0.05s linear;
+            border: 2px solid #FAD48F;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            aspect-ratio: 1 / 1;
+            text-align: center;
+            width: 53%;
+            justify-self: center;
+            align-self: center;
+        }
+        .organ-card:active { cursor: grabbing; }
+        .organ-card.dragging { opacity: 0.6; }
+        .organ-card.disabled {
+            opacity: 0.45;
+            background: #E2D3C0;
+            cursor: default;
+            filter: grayscale(0.1);
+            box-shadow: none;
+            pointer-events: none;
+        }
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            background: #FFF7E8;
+            border-radius: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 0 2px #FFE1B5, 0 4px 10px rgba(0,0,0,0.05);
+            padding: 6px;
+        }
+        .card-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.05));
+        }
+        .card-info {
+            flex: 0;
+            text-align: center;
+            width: 100%;
+        }
+        .card-info h4 {
+            margin: 0 0 2px 0;
+            font-size: 1rem;
+            color: #7B3F14;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .card-info p {
+            margin: 0;
+            font-size: 0.45rem;
+            color: #AA683C;
+            font-weight: 500;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @media (max-width: 650px) {
+            .cards-area h3 { font-size: 1rem; margin-bottom: 8px; }
+            .card-icon { width: 60px; height: 60px; }
+            .card-info h4 { font-size: 0.85rem; }
+            .card-info p { font-size: 0.4rem; }
+            .organ-card { padding: 6px 4px; gap: 5px; width: 65%; }
+            .cards-list { gap: 10px; }
+        }
+        @media (max-width: 480px) {
+            .card-icon { width: 55px; height: 55px; }
+            .card-info h4 { font-size: 0.75rem; }
+            .organ-card { width: 72%; }
+        }
+        .restart-btn {
+            background: #FFAC5C;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 50px;
+            margin-top: 14px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #A2571A;
+            transition: 0.05s linear;
+            width: fit-content;
+            touch-action: manipulation;
+        }
+        .restart-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #A2571A;
+        }
+        /* 隐藏路线提示区域 */
+        .success-tag {
+            display: none;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #C28555;
+        }
+        .drag-clone {
+            position: fixed;
+            z-index: 9999;
+            opacity: 0.92;
+            pointer-events: none;
+            transform: scale(0.97) rotate(1deg);
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+            background: white;
+            border-radius: 20px;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #F5B56C;
+            width: 120px;
+            text-align: center;
+            transition: none;
+        }
+        .drag-clone .card-icon { width: 52px; height: 52px; background: #FFF3E2; }
+        .drag-clone .card-icon svg { width: 100%; height: 100%; }
+        .drag-clone .card-info h4 { font-size: 0.85rem; margin: 0 0 2px; }
+        .drag-clone .card-info p { font-size: 0.38rem; }
+
+        .food-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            font-family: inherit;
+        }
+        .food-modal {
+            background: #FFF7EF;
+            max-width: 320px;
+            width: 85%;
+            border-radius: 68px;
+            text-align: center;
+            padding: 24px 20px 28px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            border: 4px solid #FFD8A9;
+            animation: bouncePop 0.2s ease-out;
+        }
+        @keyframes bouncePop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .food-modal-icon {
+            font-size: 3.2rem;
+            margin-bottom: 5px;
+        }
+        .food-modal h3 {
+            font-size: 1.4rem;
+            color: #C2591A;
+            margin: 0 0 8px;
+            font-weight: 800;
+        }
+        .food-modal p {
+            font-size: 0.95rem;
+            color: #874E23;
+            line-height: 1.4;
+            margin: 10px 0 18px;
+            background: #FFF2E2;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            white-space: pre-line;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .modal-btn {
+            border: none;
+            background: #FFC28C;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #7B3E12;
+            cursor: pointer;
+            transition: 0.05s linear;
+            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .modal-btn-primary {
+            background: #6FBF4C;
+            color: white;
+            box-shadow: 0 3px 0 #417B2A;
+        }
+        .modal-btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #417B2A; }
+        .modal-btn-warning {
+            background: #FFA559;
+            color: #592C0F;
+            box-shadow: 0 3px 0 #B4622A;
+        }
+        .modal-btn-warning:active { transform: translateY(2px); box-shadow: 0 1px 0 #B4622A; }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <h1>🍚 小米粒的奇幻旅行 🧭</h1>
+    <div class="sub">🌟 按顺序 ①→⑥ 拖拽器官，帮小米粒完成消化大冒险 🌟</div>
+    <div class="play-area">
+        <div class="human-body-area">
+            <div class="body-canvas-container">
+                <div class="human-silhouette" id="humanSilhouette">
+                    <svg class="human-svg" viewBox="0 0 320 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="160" cy="280" r="200" fill="#FFF2E0" opacity="0.3"/>
+                        <rect x="110" y="150" width="100" height="220" rx="35" fill="#FCD48A" stroke="#E3954A" stroke-width="4"/>
+                        <polygon points="160,230 180,260 160,290 140,260" fill="#FFA559" stroke="#CC7B32" stroke-width="2.5"/>
+                        <rect x="125" y="310" width="70" height="15" rx="7" fill="#FFB86C" stroke="#CD7A32" stroke-width="2"/>
+                        <rect x="115" y="40" width="90" height="90" rx="28" fill="#FFE9BF" stroke="#D49C5C" stroke-width="4"/>
+                        <polygon points="125,42 160,15 195,42" fill="#5C4026" stroke="#3E2A1A" stroke-width="2"/>
+                        <circle cx="145" cy="32" r="8" fill="#6C4F2E"/>
+                        <circle cx="175" cy="32" r="8" fill="#6C4F2E"/>
+                        <circle cx="140" cy="85" r="12" fill="white" stroke="#A06E3A" stroke-width="2.5"/>
+                        <circle cx="180" cy="85" r="12" fill="white" stroke="#A06E3A" stroke-width="2.5"/>
+                        <circle cx="143" cy="84" r="5" fill="#2F1F0F"/>
+                        <circle cx="183" cy="84" r="5" fill="#2F1F0F"/>
+                        <circle cx="145" cy="82" r="2" fill="white"/>
+                        <circle cx="185" cy="82" r="2" fill="white"/>
+                        <polygon points="129,74 140,68 151,74" fill="#8B5E2C"/>
+                        <polygon points="169,74 180,68 191,74" fill="#8B5E2C"/>
+                        <path d="M145 104 Q160 116 175 104" stroke="#E07A3A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <rect x="122" y="98" width="12" height="12" rx="3" fill="#FFAA77" opacity="0.7"/>
+                        <rect x="186" y="98" width="12" height="12" rx="3" fill="#FFAA77" opacity="0.7"/>
+                        <circle cx="102" cy="85" r="15" fill="#F9D9A3" stroke="#C48F4A" stroke-width="3"/>
+                        <circle cx="102" cy="85" r="6" fill="#EAB47A"/>
+                        <circle cx="218" cy="85" r="15" fill="#F9D9A3" stroke="#C48F4A" stroke-width="3"/>
+                        <circle cx="218" cy="85" r="6" fill="#EAB47A"/>
+                        <g transform="translate(105,180) rotate(55)">
+                            <rect x="-12" y="0" width="24" height="90" rx="12" fill="#FCD48A" stroke="#E3954A" stroke-width="3"/>
+                            <circle cx="0" cy="95" r="14" fill="#FFE1A8" stroke="#C07A3C" stroke-width="2.5"/>
+                        </g>
+                        <g transform="translate(215,180) rotate(-55)">
+                            <rect x="-12" y="0" width="24" height="90" rx="12" fill="#FCD48A" stroke="#E3954A" stroke-width="3"/>
+                            <circle cx="0" cy="95" r="14" fill="#FFE1A8" stroke="#C07A3C" stroke-width="2.5"/>
+                        </g>
+                        <rect x="120" y="370" width="30" height="110" rx="15" fill="#F7C67A" stroke="#D68C3E" stroke-width="3"/>
+                        <rect x="170" y="370" width="30" height="110" rx="15" fill="#F7C67A" stroke="#D68C3E" stroke-width="3"/>
+                        <rect x="110" y="475" width="45" height="28" rx="10" fill="#FFD99B" stroke="#BA7632" stroke-width="3"/>
+                        <rect x="165" y="475" width="45" height="28" rx="10" fill="#FFD99B" stroke="#BA7632" stroke-width="3"/>
+                        <polygon points="160,138 150,150 160,148 170,150" fill="#F05C2E"/>
+                        <polygon points="150,150 160,148 160,158 148,152" fill="#D9451C"/>
+                        <polygon points="170,150 160,148 160,158 172,152" fill="#D9451C"/>
+                        <path d="M150 130 L150 160 L125 210 L160 250 L180 310 L145 360 L150 410" fill="none" stroke="#FF884D" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.6"/>
+                        <circle cx="150" cy="135" r="4" fill="#FFB347"/>
+                        <circle cx="125" cy="210" r="4.5" fill="#FFA059"/>
+                        <circle cx="180" cy="310" r="4" fill="#FF884D"/>
+                        <circle cx="160" cy="280" r="10" fill="none" stroke="#FFB164" stroke-width="2" stroke-dasharray="2 3"/>
+                        <circle cx="160" cy="60" r="8" fill="#FFF1C1" stroke="#D9963A" stroke-width="1.5"/>
+                        <text x="160" y="64" font-size="9" text-anchor="middle" fill="#B65C1E" font-weight="bold">米</text>
+                    </svg>
+                    <div id="slot-mouth" class="organ-slot" data-expected="口腔" data-filled="false" style="top: 13%; left: 50%; transform: translateX(-50%);"><div class="slot-number-badge">①</div></div>
+                    <div id="slot-esophagus" class="organ-slot" data-expected="食管" data-filled="false" style="top: 23%; left: 48%; transform: translateX(-50%);"><div class="slot-number-badge">②</div></div>
+                    <div id="slot-stomach" class="organ-slot" data-expected="胃" data-filled="false" style="top: 34%; left: 32%; transform: translateX(-50%);"><div class="slot-number-badge">③</div></div>
+                    <div id="slot-smallintestine" class="organ-slot" data-expected="小肠" data-filled="false" style="top: 44%; left: 50%; transform: translateX(-50%);"><div class="slot-number-badge">④</div></div>
+                    <div id="slot-largeintestine" class="organ-slot" data-expected="大肠" data-filled="false" style="top: 54%; left: 50%; transform: translateX(-50%);"><div class="slot-number-badge">⑤</div></div>
+                    <div id="slot-anus" class="organ-slot" data-expected="肛门" data-filled="false" style="top: 64%; left: 50%; transform: translateX(-50%);"><div class="slot-number-badge">⑥</div></div>
+                </div>
+            </div>
+            <div class="success-tag" id="completionTag" style="display:none;"></div>
+        </div>
+        <div class="cards-area">
+            <h3>🧩 拖拽卡片，帮小米粒规划路线 🧩</h3>
+            <div class="cards-list" id="cardsList"></div>
+            <button class="restart-btn" id="restartBtn">🌟 重新开始旅行 🌟</button>
+        </div>
+    </div>
+    <footer>💡 按①→⑥顺序放置器官！小米粒会用食物内心独白告诉你对错哟~</footer>
+</div>
+
+<script>
+    const DIGEST_ORDER = ['口腔', '食管', '胃', '小肠', '大肠', '肛门'];
+    const organsData = [
+        { name: '口腔', desc: '牙齿+舌头，湿润柔软', emoji: '👄' },
+        { name: '食管', desc: '细长管道，25cm左右', emoji: '🌿' },
+        { name: '胃', desc: '像个大口袋，空时拳头大', emoji: '🥘' },
+        { name: '小肠', desc: '弯弯曲曲6~7米，绒毛多', emoji: '🌀' },
+        { name: '大肠', desc: '粗粗的，围成方形', emoji: '🔁' },
+        { name: '肛门', desc: '圆圆出口，有括约肌', emoji: '🔘' }
+    ];
+
+    let filledSlots = { '口腔': false, '食管': false, '胃': false, '小肠': false, '大肠': false, '肛门': false };
+    let nextExpectedIndex = 0;
+    let placedCardsSet = new Set();
+    let voiceEnabled = false;
+    let speechSynth = window.speechSynthesis;
+    let activeModal = null;
+    let selectedVoice = null;
+
+    // 将数字1-6转换为中文数字（用于语音，确保读出“二”而不是“2”）
+    function toChineseNumber(num) {
+        const chn = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        if (num >= 1 && num <= 6) return chn[num];
+        return num.toString();
+    }
+
+    function initCuteVoice() {
+        if (!window.speechSynthesis) return;
+        const voices = speechSynth.getVoices();
+        let preferred = voices.find(v => v.lang === 'zh-CN' && (v.name.includes('女童') || v.name.includes('Child') || v.name.includes('Tingting') || v.name.includes('Xiaoxiao')));
+        if (!preferred) preferred = voices.find(v => v.lang === 'zh-CN' && v.name.includes('Google'));
+        if (!preferred) preferred = voices.find(v => v.lang === 'zh-CN');
+        selectedVoice = preferred || null;
+    }
+    if (speechSynth) {
+        speechSynth.onvoiceschanged = initCuteVoice;
+        initCuteVoice();
+    }
+
+    function stripEmojis(text) {
+        return text.replace(/[\p{Emoji}\uD83C-\uDBFF\uDC00-\uDFFF]+/gu, '').replace(/\s+/g, ' ').trim();
+    }
+
+    // ================= 童趣后果提示（所有步数均转为中文数字） =================
+    function getFoodMonologue(type, params) {
+        const { organName, needName } = params;
+        
+        // 跳过食道直接胃
+        if (type === 'skip_esophagus_to_stomach') {
+            return `😭 米粒还没经过食道润滑，直接掉进胃酸里，被酸得哇哇叫！食道委屈地说：“我还没工作呢！”`;
+        }
+        // 跳过胃直接小肠
+        if (type === 'skip_stomach_to_small') {
+            return `🍚 米粒还是硬邦邦的，小肠绒毛没法吸收营养，米粒哭着说：“我没被磨碎，好难受！”`;
+        }
+        // 跳过小肠直接大肠
+        if (type === 'skip_small_to_large') {
+            return `💔 营养都没吸收完，米粒变成干巴巴的残渣，白白浪费了！`;
+        }
+        // 跳过肛门相关
+        if (type === 'anus_mess') {
+            return `😳 米粒还没变成便便就被排出，好尴尬！大肠还没工作，肛门就打开了，身体会拉肚子哦～`;
+        }
+        // 大跳跃（跨越两个及以上器官）
+        if (type === 'big_jump') {
+            const needStepNum = DIGEST_ORDER.indexOf(needName) + 1;
+            const needStepChinese = toChineseNumber(needStepNum);
+            return `🚨 顺序跳得太离谱啦！第${needStepChinese}步应该是「${needName}」，你却放了「${organName}」。小米粒的消化系统乱成一团，好多器官都没上班！`;
+        }
+        // 只差一步的错误（相邻）
+        if (type === 'skip_one') {
+            const needStepNum = DIGEST_ORDER.indexOf(needName) + 1;
+            const needStepChinese = toChineseNumber(needStepNum);
+            if (needName === '食管') return `⚠️ 食道还没送我下滑梯，我就直接砸进胃里！没有润滑，没有蠕动，好痛！快让我先经过第${needStepChinese}步的食道呀！`;
+            if (needName === '胃') return `🍚 胃大叔还没把我磨成糊糊，小肠绒毛根本咬不动我！我硬邦邦地卡在小肠里，营养吸收不了～应该先走第${needStepChinese}步的胃！`;
+            if (needName === '小肠') return `💧 小肠还没把我营养吸走，大肠就急着把我变成便便！我身上那么多好吃的都浪费了，好伤心～第${needStepChinese}步应该是小肠呀！`;
+            if (needName === '大肠') return `🚽 大肠还没把我捏成便便，肛门就开门了！我直接滑出去，好尴尬，身体来不及回收水分，会拉肚子啦！第${needStepChinese}步应该是大肠！`;
+            return `⏩ 顺序错了！现在该放「${needName}」（第${needStepChinese}步），你却放了「${organName}」。小米粒的消化旅程断了一环！`;
+        }
+        // 重复放置
+        if (type === 'repeat_fill') {
+            return `👥 这个位置已经有器官站岗啦！一个坑不能塞两个器官，我卡在半路好难受～`;
+        }
+        // 拖偏了
+        if (type === 'drop_empty') {
+            return `📌 请将卡片拖至数字圈圈（①到⑥）中！`;
+        }
+        // 胜利
+        if (type === 'victory') {
+            return `🎉🎈 完美消化！🎉🎈\n正确路线：口腔 → 食管 → 胃 → 小肠 → 大肠 → 肛门！小米粒开心地翻滚：“每个器官都按时上班，我被嚼碎、滑下食道、胃液泡软、小肠吸光营养、大肠做成软便便、最后顺利出门！谢谢你带我完成奇幻旅行！”`;
+        }
+        return `🤔 再试试看，按顺序①到⑥拖拽哟！`;
+    }
+
+    function closeModal() { if (activeModal && activeModal.parentNode) activeModal.remove(); activeModal = null; }
+
+    function showModal(title, shortMsg, buttons = [], speakText = null) {
+        closeModal();
+        const overlay = document.createElement('div'); overlay.className = 'food-modal-overlay';
+        const modalDiv = document.createElement('div'); modalDiv.className = 'food-modal';
+        modalDiv.innerHTML = `
+            <div class="food-modal-icon">🍚💬</div>
+            <h3>${title}</h3>
+            <p>${shortMsg}</p>
+            <div class="modal-buttons" id="modalButtonsArea"></div>
+        `;
+        overlay.appendChild(modalDiv); document.body.appendChild(overlay); activeModal = overlay;
+        if (speakText && voiceEnabled) {
+            const cleanText = stripEmojis(speakText);
+            if (cleanText) speakCute(cleanText);
+        }
+        const btnArea = modalDiv.querySelector('#modalButtonsArea');
+        buttons.forEach(btn => {
+            const btnEl = document.createElement('button');
+            btnEl.className = `modal-btn ${btn.type === 'primary' ? 'modal-btn-primary' : (btn.type === 'warning' ? 'modal-btn-warning' : '')}`;
+            btnEl.innerText = btn.label;
+            btnEl.addEventListener('click', () => { if (btn.onClick) btn.onClick(); closeModal(); });
+            btnArea.appendChild(btnEl);
+        });
+    }
+
+    function speakCute(text, immediate = true) {
+        if (!voiceEnabled) return;
+        if (!window.speechSynthesis) return;
+        if (immediate) try { speechSynth.cancel(); } catch(e) {}
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.92;
+        utterance.pitch = 1.65;
+        if (selectedVoice) utterance.voice = selectedVoice;
+        speechSynth.speak(utterance);
+    }
+
+    // 用户首次交互激活语音（手机端必须）
+    function enableVoiceOnFirstInteraction() {
+        if (voiceEnabled) return;
+        voiceEnabled = true;
+        let tmp = new SpeechSynthesisUtterance(" ");
+        tmp.lang = 'zh-CN'; tmp.volume = 0;
+        speechSynth.speak(tmp);
+        setTimeout(() => {
+            speakCute("嗨～我是小米粒！按顺序把器官拖进数字圈圈，一起旅行吧！");
+        }, 100);
+    }
+    function bindVoiceActivation() {
+        const activate = () => {
+            if (!voiceEnabled) enableVoiceOnFirstInteraction();
+            document.removeEventListener('click', activate);
+            document.removeEventListener('touchstart', activate);
+        };
+        document.addEventListener('click', activate);
+        document.addEventListener('touchstart', activate);
+    }
+
+    function createOrganIcon(organName) {
+        const svgNS = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 64 64"); svg.setAttribute("width", "100%"); svg.setAttribute("height", "100%");
+        const bg = document.createElementNS(svgNS, "circle"); bg.setAttribute("cx", "32"); bg.setAttribute("cy", "32"); bg.setAttribute("r", "30"); bg.setAttribute("fill", "#FFF2DF"); bg.setAttribute("stroke", "#FFCB9A"); svg.appendChild(bg);
+        if (organName === "口腔") { const mouth = document.createElementNS(svgNS,"path"); mouth.setAttribute("d","M16,30 Q32,48 48,30 Q32,52 16,30"); mouth.setAttribute("fill","#FF8C7A"); svg.appendChild(mouth); for(let i=0;i<3;i++){ let t=document.createElementNS(svgNS,"rect"); t.setAttribute("x",25+i*6); t.setAttribute("y",33); t.setAttribute("width","4"); t.setAttribute("height","5"); t.setAttribute("fill","white"); svg.appendChild(t);} }
+        else if (organName === "食管") { const tube = document.createElementNS(svgNS,"path"); tube.setAttribute("d","M26,12 Q40,25 34,40 Q30,52 44,56"); tube.setAttribute("fill","none"); tube.setAttribute("stroke","#D9976E"); tube.setAttribute("stroke-width","12"); svg.appendChild(tube); }
+        else if (organName === "胃") { const stom=document.createElementNS(svgNS,"path"); stom.setAttribute("d","M20,20 C16,36 24,52 38,50 C50,48 52,32 44,26 C38,22 30,20 20,20Z"); stom.setAttribute("fill","#FBB77C"); svg.appendChild(stom); }
+        else if (organName === "小肠") { const gut=document.createElementNS(svgNS,"path"); gut.setAttribute("d","M28,16 Q42,22 32,32 Q22,42 38,48 Q48,52 44,60"); gut.setAttribute("fill","none"); gut.setAttribute("stroke","#E5A570"); gut.setAttribute("stroke-width","9"); svg.appendChild(gut); }
+        else if (organName === "大肠") { const col=document.createElementNS(svgNS,"rect"); col.setAttribute("x","16"); col.setAttribute("y","18"); col.setAttribute("width","32"); col.setAttribute("height","28"); col.setAttribute("rx","12"); col.setAttribute("fill","#C9A87E"); svg.appendChild(col); }
+        else if (organName === "肛门") { const circle1=document.createElementNS(svgNS,"circle"); circle1.setAttribute("cx","32"); circle1.setAttribute("cy","32"); circle1.setAttribute("r","18"); circle1.setAttribute("fill","#FAD1A0"); svg.appendChild(circle1); const cen=document.createElementNS(svgNS,"circle"); cen.setAttribute("cx","32"); cen.setAttribute("cy","32"); cen.setAttribute("r","8"); cen.setAttribute("fill","#B87D4C"); svg.appendChild(cen); }
+        return svg;
+    }
+
+    function updateNextHint() {
+        // 路线提示区域已隐藏，此函数保留以维持其他逻辑（但无UI效果）
+    }
+
+    function checkVictory() {
+        if (nextExpectedIndex === DIGEST_ORDER.length && placedCardsSet.size === DIGEST_ORDER.length) {
+            const vicMsg = getFoodMonologue('victory', {});
+            showModal("🎉 旅行大成功 🎉", vicMsg, [{ label: "太开心啦 ✨", type: "primary", onClick: () => {} }], vicMsg);
+            return true;
+        }
+        return false;
+    }
+
+    function attemptPlaceOrgan(organName, targetSlotElement) {
+        const expectedSlotName = targetSlotElement.dataset.expected;
+        
+        // 重复放置检查
+        if (filledSlots[expectedSlotName]) {
+            const msg = getFoodMonologue('repeat_fill', {});
+            showModal("哎呀 放重复啦", msg, [{ label: "我知道啦", type: "primary", onClick: () => {} }, { label: "重新来过", type: "warning", onClick: () => resetGame() }], msg);
+            return false;
+        }
+        
+        // 检查器官的顺序是否正确（仅根据当前期望的器官判断）
+        const currentIndex = DIGEST_ORDER.indexOf(organName);
+        if (currentIndex !== nextExpectedIndex) {
+            const needName = DIGEST_ORDER[nextExpectedIndex];
+            let customMsg = null;
+            
+            // 判断具体的跳过类型
+            if (needName === '食管' && organName === '胃') {
+                customMsg = getFoodMonologue('skip_esophagus_to_stomach', {});
+            }
+            else if (needName === '胃' && organName === '小肠') {
+                customMsg = getFoodMonologue('skip_stomach_to_small', {});
+            }
+            else if (needName === '小肠' && organName === '大肠') {
+                customMsg = getFoodMonologue('skip_small_to_large', {});
+            }
+            else if (organName === '肛门' && (needName === '大肠' || needName === '小肠' || needName === '胃' || needName === '食管')) {
+                customMsg = getFoodMonologue('anus_mess', {});
+            }
+            else if ((currentIndex - nextExpectedIndex) >= 2) {
+                customMsg = getFoodMonologue('big_jump', { organName, needName });
+            }
+            
+            if (customMsg) {
+                showModal("顺序错啦", customMsg, [{ label: "我知道了", type: "primary", onClick: () => {} }, { label: "重新来过", type: "warning", onClick: () => resetGame() }], customMsg);
+            } else {
+                const msg = getFoodMonologue('skip_one', { organName, needName });
+                showModal("顺序错啦", msg, [{ label: "我知道了", type: "primary", onClick: () => {} }, { label: "重新来过", type: "warning", onClick: () => resetGame() }], msg);
+            }
+            return false;
+        }
+        
+        // 正确放置：顺序正确，且槽位为空（此时 organName 必然等于 expectedSlotName）
+        if (organName !== expectedSlotName) {
+            // 理论不会发生，但万一出现则按顺序错误处理
+            const needName = DIGEST_ORDER[nextExpectedIndex];
+            const msg = getFoodMonologue('skip_one', { organName, needName });
+            showModal("顺序错啦", msg, [{ label: "我知道了", type: "primary", onClick: () => {} }, { label: "重新来过", type: "warning", onClick: () => resetGame() }], msg);
+            return false;
+        }
+        
+        filledSlots[organName] = true;
+        placedCardsSet.add(organName);
+        targetSlotElement.classList.add('dropped');
+        const badge = targetSlotElement.querySelector('.slot-number-badge');
+        if (badge) { badge.style.background = '#6FBF4C'; badge.style.color = 'white'; }
+        const targetCard = document.querySelector(`.organ-card[data-organ="${organName}"]`);
+        if (targetCard) targetCard.classList.add('disabled');
+        nextExpectedIndex++;
+        if (voiceEnabled) speakCute(`${organName}就位！小米粒继续前进咯`);
+        checkVictory();
+        return true;
+    }
+
+    // 拖拽逻辑（保持不变）
+    let activeCard = null, cloneElement = null, dragOrganName = null, lastHoveredSlot = null;
+    function findSlotAtPoint(x, y) {
+        let elems = document.elementsFromPoint(x, y);
+        for (let el of elems) if (el.classList && el.classList.contains('organ-slot')) return el;
+        const slots = document.querySelectorAll('.organ-slot');
+        for (let slot of slots) { const rect = slot.getBoundingClientRect(); if (x>=rect.left && x<=rect.right && y>=rect.top && y<=rect.bottom) return slot; }
+        return null;
+    }
+    function onDragStart(e, card, organName) {
+        if (card.classList.contains('disabled')) return;
+        e.preventDefault();
+        if (!voiceEnabled) enableVoiceOnFirstInteraction();
+        activeCard = card; dragOrganName = organName; lastHoveredSlot = null;
+        let clientX = e.clientX, clientY = e.clientY;
+        if (e.touches) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; }
+        cloneElement = card.cloneNode(true); cloneElement.classList.add('drag-clone');
+        cloneElement.style.position = 'fixed'; cloneElement.style.left = `${clientX - 35}px`; cloneElement.style.top = `${clientY - 35}px`; cloneElement.style.width = '120px';
+        document.body.appendChild(cloneElement); card.classList.add('dragging');
+        const onMove = (moveEvent) => {
+            moveEvent.preventDefault();
+            let mvX = moveEvent.clientX, mvY = moveEvent.clientY;
+            if (moveEvent.touches) { mvX = moveEvent.touches[0].clientX; mvY = moveEvent.touches[0].clientY; }
+            if (cloneElement) { cloneElement.style.left = `${mvX - 35}px`; cloneElement.style.top = `${mvY - 35}px`; }
+            lastHoveredSlot = findSlotAtPoint(mvX, mvY);
+        };
+        const onEnd = (endEvent) => {
+            if (cloneElement) cloneElement.remove();
+            if (activeCard) activeCard.classList.remove('dragging');
+            let endX = endEvent.clientX, endY = endEvent.clientY;
+            if (endEvent.changedTouches) { endX = endEvent.changedTouches[0].clientX; endY = endEvent.changedTouches[0].clientY; }
+            let targetSlot = lastHoveredSlot;
+            if (!targetSlot || !document.body.contains(targetSlot)) targetSlot = findSlotAtPoint(endX, endY);
+            if (targetSlot && dragOrganName) { attemptPlaceOrgan(dragOrganName, targetSlot); }
+            else if (dragOrganName && !targetSlot) {
+                const msg = getFoodMonologue('drop_empty', {});
+                showModal("拖偏啦", msg, [{ label: "再试试", type: "primary", onClick: () => {} }, { label: "重新来过", type: "warning", onClick: () => resetGame() }], msg);
+            }
+            document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onEnd);
+            document.removeEventListener('touchmove', onMove); document.removeEventListener('touchend', onEnd); document.removeEventListener('touchcancel', onEnd);
+            activeCard = null; cloneElement = null; dragOrganName = null; lastHoveredSlot = null;
+        };
+        document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onEnd);
+        document.addEventListener('touchmove', onMove, { passive: false }); document.addEventListener('touchend', onEnd); document.addEventListener('touchcancel', onEnd);
+    }
+    function attachCardEvents(card, organName) {
+        const handleStart = (e) => { if (card.classList.contains('disabled')) return; e.preventDefault(); onDragStart(e, card, organName); };
+        card.addEventListener('mousedown', handleStart); card.addEventListener('touchstart', handleStart, { passive: false });
+    }
+    function buildCards() {
+        const container = document.getElementById('cardsList'); container.innerHTML = '';
+        const shuffled = [...organsData].sort(() => Math.random() - 0.5);
+        shuffled.forEach(org => {
+            const card = document.createElement('div'); card.className = 'organ-card'; card.setAttribute('data-organ', org.name);
+            const iconDiv = document.createElement('div'); iconDiv.className = 'card-icon'; iconDiv.appendChild(createOrganIcon(org.name));
+            const infoDiv = document.createElement('div'); infoDiv.className = 'card-info'; infoDiv.innerHTML = `<h4>${org.name}</h4><p>${org.desc}</p>`;
+            card.appendChild(iconDiv); card.appendChild(infoDiv); attachCardEvents(card, org.name); container.appendChild(card);
+        });
+    }
+    function resetGame() {
+        if (speechSynth) speechSynth.cancel();
+        closeModal();
+        filledSlots = { '口腔': false, '食管': false, '胃': false, '小肠': false, '大肠': false, '肛门': false };
+        placedCardsSet.clear(); nextExpectedIndex = 0;
+        document.querySelectorAll('.organ-slot').forEach(slot => {
+            slot.classList.remove('dropped');
+            const badge = slot.querySelector('.slot-number-badge');
+            if (badge) { badge.style.background = '#FFCE9E'; badge.style.color = '#9B4518'; }
+            slot.dataset.filled = 'false';
+        });
+        buildCards();
+        if (voiceEnabled) speakCute("旅行重新开始啦～按顺序挑战吧！");
+    }
+
+    window.addEventListener('load', () => {
+        buildCards();
+        bindVoiceActivation();
+        document.getElementById('restartBtn').addEventListener('click', () => { resetGame(); });
+        document.body.addEventListener('touchmove', (e) => { if (activeCard) e.preventDefault(); }, { passive: false });
+        setTimeout(() => {
+            if (!voiceEnabled) {
+                let tipDiv = document.createElement('div'); 
+                tipDiv.className='toast-message'; 
+                tipDiv.innerText='🍚 点一下屏幕，让小米粒开口说话～'; 
+                tipDiv.style.position='fixed'; 
+                tipDiv.style.bottom='20px'; 
+                tipDiv.style.left='50%'; 
+                tipDiv.style.transform='translateX(-50%)'; 
+                tipDiv.style.background='#FFF6E3'; 
+                tipDiv.style.borderRadius='40px'; 
+                tipDiv.style.padding='6px 16px'; 
+                tipDiv.style.fontSize='0.8rem'; 
+                tipDiv.style.zIndex='999'; 
+                document.body.appendChild(tipDiv); 
+                setTimeout(()=>tipDiv.remove(), 3500);
+            }
+        }, 500);
+    });
+</script>
+</body>
+</html>
